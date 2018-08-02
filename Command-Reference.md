@@ -175,3 +175,14 @@ Makes it easier to alias columns to select and rename for export.
 
 Get-SPRListItem -Site intranet.ad.local -List 'My List' | Select-SPRObject -Property 'Title as FullName', Created | Export-SPRObject -Path C:\temp\items.xml
 ```
+
+## Copy-SPRFile
+Copy a file using robocopy or Bits Transfer.
+ 
+```powershell
+## Exports a list to a file then copies it to \\nas\dropoff using robocopy
+Export-SPRListItem -List MyList -Path C:\temp\mylist.dat | Copy-SPRFile -Destination \\nas\dropoff
+
+## Exports a list to a file then copies it using Start-BitsTransfer to \\nas\dropoff with the credential ad\user
+Export-SPRListItem -List MyList -Path C:\temp\mylist.dat | Copy-SPRFile -Destination \\nas\dropoff -Credential ad\user -Method BitsTransfer
+```
