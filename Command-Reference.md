@@ -76,6 +76,17 @@ Clear-SPRListItems -List 'My List'
 Clear-SPRListItems -List 'My List' -Confirm:$false
 ```
 
+## Copy-SPRFile
+Copy the compressed file using robocopy or Bits Transfer.
+ 
+```powershell
+## Exports a list to a file then copies it to \\nas\dropoff using robocopy
+Export-SPRListItem -List MyList -Path C:\temp\mylist.dat | Copy-SPRFile -Destination \\nas\dropoff
+
+## Exports a list to a file then copies it using Start-BitsTransfer to \\nas\dropoff with the credential ad\user
+Export-SPRListItem -List MyList -Path C:\temp\mylist.dat | Copy-SPRFile -Destination \\nas\dropoff -Credential ad\user -Method BitsTransfer
+```
+
 ## Export-SPRListItem
 Exports all items from a SharePoint list to a file.
 
@@ -144,6 +155,18 @@ New-SPRList -List List1 -Description "My awesome list"
 New-SPRList -List 'My Documents' -Template DocumentLibrary
 ```
 
+## New-SPRLogList
+Creates a new SharePoint list used for logging (-LogList in supported commands)
+
+```powershell
+# Create a list called SPReplicator (use -Title to name it something else) on intranet.ad.local and logs into the webapp as ad\user, then add to Quick Launch.
+New-SPRLogList
+
+# Then use it in a command
+$loglist = Get-SPRList -List SPReplicator
+Import-SPRListItem -Site intranet.ad.local -List 'My List' -Path C:\temp\mylist.dat -LogToList $loglist
+```
+
 ## Remove-SPRList
  Deletes lists from a SharePoint site collection.
  
@@ -176,13 +199,4 @@ Makes it easier to alias columns to select and rename for export.
 Get-SPRListItem -Site intranet.ad.local -List 'My List' | Select-SPRObject -Property 'Title as FullName', Created | Export-SPRObject -Path C:\temp\items.xml
 ```
 
-## Copy-SPRFile
-Copy a file using robocopy or Bits Transfer.
- 
-```powershell
-## Exports a list to a file then copies it to \\nas\dropoff using robocopy
-Export-SPRListItem -List MyList -Path C:\temp\mylist.dat | Copy-SPRFile -Destination \\nas\dropoff
 
-## Exports a list to a file then copies it using Start-BitsTransfer to \\nas\dropoff with the credential ad\user
-Export-SPRListItem -List MyList -Path C:\temp\mylist.dat | Copy-SPRFile -Destination \\nas\dropoff -Credential ad\user -Method BitsTransfer
-```
