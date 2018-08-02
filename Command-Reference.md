@@ -156,14 +156,15 @@ New-SPRList -List 'My Documents' -Template DocumentLibrary
 ```
 
 ## New-SPRLogList
-Creates a new SharePoint list used for logging (-LogList in supported commands)
+Creates a new SharePoint list used for logging (-LogToList in supported commands)
 
 ```powershell
-# Create a list called SPReplicator (use -Title to name it something else) on intranet.ad.local and logs into the webapp as ad\user, then add to Quick Launch.
+# Create a list called SPReplicator (use -Title to name it something else) on intranet.ad.local
 New-SPRLogList
 
-# Then use it in a command
-$loglist = Get-SPRList -List SPReplicator
+# Create a logging list titled Logger then logs the results from Import-SPRListItem
+New-SPRLogList -Site intranet.ad.local -Title Logger
+$loglist = Get-SPRList -List Logger
 Import-SPRListItem -Site intranet.ad.local -List 'My List' -Path C:\temp\mylist.dat -LogToList $loglist
 ```
 
