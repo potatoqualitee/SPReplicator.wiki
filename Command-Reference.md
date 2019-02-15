@@ -46,7 +46,7 @@ $object | Add-SPRListItem -List 'My List'
 
 ```powershell
 # You can even import from a SQL Server database. Note again the Title and TestColumn columns
-Invoke-DbaSqlQuery -SqlInstance sql2017 -Query "Select Title = 'Hello SQL', TestColumn = 'Sample SQL Data'"  | 
+Invoke-DbaQuery -SqlInstance sql2017 -Query "Select Title = 'Hello SQL', TestColumn = 'Sample SQL Data'"  | 
 Add-SPRListItem -List 'My List'
 ```
 
