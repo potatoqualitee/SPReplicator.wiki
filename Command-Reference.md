@@ -1,34 +1,8 @@
-## Command summaries
-
 In the examples below, I'll be connecting to my SharePoint 2016 server, aptly named `https://sharepoint2016`.
 
-## Connect-SPRSite
-Creates a reusable SharePoint Client Context object that lets you use and manage the site collection in Windows PowerShell.
+# Primary Commands
 
-```powershell
-Connect-SPRSite -Site https://sharepoint2016
-```
-
-## Disconnect-SPRSite
-Disconnects a SharePoint Client Context object that lets you use and manage the site collection in Windows PowerShell.
-
-```powershell
-Disconnect-SPRSite
-```
-
-## Get-SPRConnectedSite
-Returns the connected SharePoint Site Collection.
-
-```powershell
-Get-SPRConnectedSite
-```
-
-## Add-SPRColumn
-Adds a column to a SharePoint list.
-
-```powershell
-Add-SPRColumn -List 'My List' -ColumnName TestColumn -Description Awesome
-```
+These are the commands you'll probably use most often.
 
 ## Add-SPRListItem
 Adds items to a SharePoint list from various sources. CSV, generic objects, exported lists.
@@ -52,7 +26,7 @@ Add-SPRListItem -List 'My List'
 
 This is particularly cool. List doesn't exist? Auto-create it! Note, it mostly defaults to text rows so use this sparingly.
 ```powershell
-Invoke-DbaSqlQuery -SqlInstance sql2017 -Query "Select Title = 'Hello SQL',TestColumn = 'Sample SQL Data'"  | 
+Invoke-DbaQuery -SqlInstance sql2017 -Query "Select Title = 'Hello SQL',TestColumn = 'Sample SQL Data'"  | 
 Add-SPRListItem -List BrandNewList -AutoCreateList
 ```
 
@@ -67,26 +41,6 @@ Get-ChildItem .\README.md | Add-SPRListItemFile -Site sharepoint.ad.local -List 
 Get-ChildItem .\README.md | Add-SPRListItemFile -Site sharepoint.ad.local -List Sup -Overwrite
 ```
 
-## Save-SPRListItemFile
-Saves items from a SharePoint list to a file.
-
-```powershell
-# Saves all files (attachments/documents) from My List on intranet.ad.local to C:\temp\
-Save-SPRListItemFile -Site intranet.ad.local -List 'My List' -Path C:\temp
-
-# Saves files (attachments/documents) from My List matching cupcake from intranet.ad.local to C:\temp\
-Get-SPRListItem -List 'My List' -Site intranet.ad.local | Where Title -match 'cupcake' | Save-SPRListItemFile -Path C:\temp\
-```
-
-## Update-SPRListData
-Updates modified items in a SharePoint list.
-
-```powershell
-# Update 'My List' from modified rows contained within C:\temp\mylist-updated.xml
-$updates = Import-CliXml -Path C:\temp\mylist-updated.xml
-Get-SPRListItem -List 'My List' | Update-SPRListItem -UpdateObject $updates -Confirm:$false
-```
-
 ## Clear-SPRListItems
 Deletes all items from a SharePoint list.
 
@@ -96,6 +50,13 @@ Clear-SPRListItems -List 'My List'
 
 # Positive you're deleting the rows you want? Add -Confirm:$false to avoid confirmation prompts.
 Clear-SPRListItems -List 'My List' -Confirm:$false
+```
+
+## Connect-SPRSite
+Creates a reusable SharePoint Client Context object that lets you use and manage the site collection in Windows PowerShell.
+
+```powershell
+Connect-SPRSite -Site https://sharepoint2016
 ```
 
 ## Copy-SPRFile
@@ -118,6 +79,72 @@ Export-SPRListItem -List 'My List' -Path C:\temp\mylist.xml
 
 # Export only some items
 Get-SPRListItem -List 'My List' | Where Title -match Hello2 | Export-SPRListItem -Path C:\temp\hello2.xml
+```
+
+## Import-SPRListItem
+Imports all items from a file into a SharePoint list.
+
+```powershell
+# Manually specify the path to the xml file, which was exported from Export-SPRListItem
+Import-SPRListItem -List 'My List' -Path C:\temp\mylist.xml
+
+# Or pipe it in
+Get-ChildItem C:\temp\mylist.xml | Import-SPRListItem -List 'My List' 
+
+# You can even automatically create a list if it doesn't exist
+dir 'C:\temp\My List.xml' | Import-SPRListItem -List Test -AutoCreateList
+```
+
+## Save-SPRListItemFile
+Saves items from a SharePoint list to a file.
+
+```powershell
+# Saves all files (attachments/documents) from My List on intranet.ad.local to C:\temp\
+Save-SPRListItemFile -Site intranet.ad.local -List 'My List' -Path C:\temp
+
+# Saves files (attachments/documents) from My List matching cupcake from intranet.ad.local to C:\temp\
+Get-SPRListItem -List 'My List' -Site intranet.ad.local | Where Title -match 'cupcake' | Save-SPRListItemFile -Path C:\temp\
+```
+
+## Update-SPRListItem
+Updates modified items in a SharePoint list.
+
+```powershell
+# Update 'My List' from modified rows contained within C:\temp\mylist-updated.xml
+# Prompts for confirmation
+# Matches are based on GUID
+$updates = Import-CliXml -Path C:\temp\mylist-updated.xml
+Get-SPRListItem -List 'My List' | Update-SPRListItem -UpdateObject $updates -Confirm:$false
+
+# Update 'My List' from modified rows contained within C:\temp\mylist-updated.xml 
+# Does not prompt for confirmation
+# Matches are based on column SSN
+$updates = Import-CliXml -Path C:\temp\mylist-updated.xml
+Get-SPRListItem -List 'My List' -Site intranet.ad.local | Update-SPRListItem -UpdateObject $updates -KeyColumn SSN -Confirm:$false
+```
+
+# Supporting commands
+These commands are also useful and worth a perusal. 
+
+## Add-SPRColumn
+Adds a column to a SharePoint list.
+
+```powershell
+Add-SPRColumn -List 'My List' -ColumnName TestColumn -Description Awesome
+```
+
+## Disconnect-SPRSite
+Disconnects a SharePoint Client Context object that lets you use and manage the site collection in Windows PowerShell.
+
+```powershell
+Disconnect-SPRSite
+```
+
+## Get-SPRConnectedSite
+Returns the connected SharePoint Site Collection.
+
+```powershell
+Get-SPRConnectedSite
 ```
 
 ## Get-SPRColumnDetail
@@ -150,20 +177,6 @@ Get list of SharePoint templates.
 
 ```powershell
 Get-SPRListTemplate
-```
-
-## Import-SPRListItem
-Imports all items from a file into a SharePoint list.
-
-```powershell
-# Manually specify the path to the xml file, which was exported from Export-SPRListItem
-Import-SPRListItem -List 'My List' -Path C:\temp\mylist.xml
-
-# Or pipe it in
-Get-ChildItem C:\temp\mylist.xml | Import-SPRListItem -List 'My List' 
-
-# You can even automatically create a list if it doesn't exist
-dir 'C:\temp\My List.xml' | Import-SPRListItem -List Test -AutoCreateList
 ```
 
 ## New-SPRList
@@ -222,4 +235,15 @@ Makes it easier to alias columns to select and rename for export.
 Get-SPRListItem -Site intranet.ad.local -List 'My List' | Select-SPRObject -Property 'Title as FullName', Created | Export-SPRObject -Path C:\temp\items.xml
 ```
 
+## Update-SPRListItemAuthorEditor
+Updates author (created by) of items in a SharePoint list.
 
+```powershell
+# Update the author and editor for all items in My List on intranet.ad.local to ad\newuser. Prompts for confirmation.
+
+Get-SPRListItem -List 'My List' -Site intranet.ad.local | Update-SPRListItemAuthorEditor -Identity ad\newuser
+
+# Update just the editor for all items in My List on intranet.ad.local to ad\newuser. Does not prompt for confirmation
+
+Get-SPRListItem -List 'My List' -Site intranet.ad.local | Update-SPRListItemAuthorEditor -Identity ad\newuser -Column Editor -Confirm:$false
+```
