@@ -56,6 +56,18 @@ Invoke-DbaSqlQuery -SqlInstance sql2017 -Query "Select Title = 'Hello SQL',TestC
 Add-SPRListItem -List BrandNewList -AutoCreateList
 ```
 
+## Add-SPRListItemFile
+Saves items from a SharePoint list to a file.
+
+```powershell
+# Uploads README.md to the Sup list on sharepoint.ad.local, skips the file if the destination file if it exists.
+
+Get-ChildItem .\README.md | Add-SPRListItemFile -Site sharepoint.ad.local -List Sup
+
+# Uploads README.md to the Sup list on sharepoint.ad.local, overwrites the destination file if it exists
+Get-ChildItem .\README.md | Add-SPRListItemFile -Site sharepoint.ad.local -List Sup -Overwrite
+```
+
 ## Update-SPRListData
 Updates modified items in a SharePoint list.
 
