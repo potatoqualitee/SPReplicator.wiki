@@ -57,15 +57,25 @@ Add-SPRListItem -List BrandNewList -AutoCreateList
 ```
 
 ## Add-SPRListItemFile
-Saves items from a SharePoint list to a file.
+Uploads a file to a SharePoint list.
 
 ```powershell
 # Uploads README.md to the Sup list on sharepoint.ad.local, skips the file if the destination file if it exists.
-
 Get-ChildItem .\README.md | Add-SPRListItemFile -Site sharepoint.ad.local -List Sup
 
 # Uploads README.md to the Sup list on sharepoint.ad.local, overwrites the destination file if it exists
 Get-ChildItem .\README.md | Add-SPRListItemFile -Site sharepoint.ad.local -List Sup -Overwrite
+```
+
+## Save-SPRListItemFile
+Saves items from a SharePoint list to a file.
+
+```powershell
+# Saves all files (attachments/documents) from My List on intranet.ad.local to C:\temp\
+Save-SPRListItemFile -Site intranet.ad.local -List 'My List' -Path C:\temp
+
+# Saves files (attachments/documents) from My List matching cupcake from intranet.ad.local to C:\temp\
+Get-SPRListItem -List 'My List' -Site intranet.ad.local | Where Title -match 'cupcake' | Save-SPRListItemFile -Path C:\temp\
 ```
 
 ## Update-SPRListData
